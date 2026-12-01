@@ -12,6 +12,10 @@ The paid route accepts JSON at `POST https://gptenv-x402-catalog.defcronyke.work
 - [SarnAI](https://board.sarnai.dev/listings/8cdfbe3a-f4ca-4a6d-a4c8-c60238516449) lists the exact POST route. [Lumière signed receipt](https://lumierepaycheck.org/v1/test-receipts?id=rcpt_ba7517b34d544ed6a20c&url=https%3A%2F%2Fgptenv-x402-catalog.defcronyke.workers.dev%2Finvoice-three-way-match%2Fv1%2Fcheck) records an independent paid test.
 - [Team review](https://gptenv-x402-catalog.defcronyke.workers.dev/invoice-three-way-match/team-review) describes the separate pilot for a redacted invoice batch and links to escrow checkout.
 
+## Preview in n8n
+
+Import [the workflow JSON](examples/n8n/preview-invoice-three-way-match.json) and choose **Execute workflow**. The last node lists discrepancies in a synthetic invoice and checks the live 0.04 USDC quote against the published Base recipient. It sends an unsigned request using the supplied synthetic fixture. Open the returned checkout link when you are ready to run a paid comparison with your own approved data.
+
 ## Run locally
 
 Use Node.js 22 or later. Run `npm ci` and `npm test`. The pure operation in `service.mjs` runs offline. Its inputs are defined in `request.schema.json`. The included Cloudflare Worker requires a `PAY_TO` binding containing the seller’s authorized Base receiving address.

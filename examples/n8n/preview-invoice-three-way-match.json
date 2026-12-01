@@ -1,0 +1,133 @@
+{
+  "id": "gptenvInvoice01",
+  "name": "Preview invoice three-way matching and its x402 quote",
+  "nodes": [
+    {
+      "id": "29895e75-4331-446c-b104-75c1217c094b",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "43d8677d-46d1-448f-afcb-032c6aa38e59",
+      "name": "Read worked invoice example",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "url": "https://gptenv-x402-catalog.defcronyke.workers.dev/invoice-three-way-match/example",
+        "options": {
+          "timeout": 15000
+        }
+      }
+    },
+    {
+      "id": "64c564a1-3b9f-4fce-8879-974ce369eddb",
+      "name": "Request unsigned Base quote",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://gptenv-x402-catalog.defcronyke.workers.dev/invoice-three-way-match/v1/check",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.request) }}",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "27cb5839-0bbb-437c-a2bf-2396db65d9db",
+      "name": "Check quote and display example",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const response = $input.first().json;\nconst example = $('Read worked invoice example').first().json;\nconst encoded = response.headers?.['payment-required'];\nconst endpoint = 'https://gptenv-x402-catalog.defcronyke.workers.dev/invoice-three-way-match/v1/check';\nconst expectedAsset = '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913';\nconst expectedRecipient = '0x8cdcbcac0453b1e94aff0ddb552d409fea6b7f9f';\n\nif (response.statusCode !== 402 || typeof encoded !== 'string') {\n  throw new Error('Expected HTTP 402 with a Payment-Required header.');\n}\nconst quote = JSON.parse(Buffer.from(encoded, 'base64').toString('utf8'));\nif (quote.x402Version !== 2 || quote.resource?.url !== endpoint) {\n  throw new Error('The quote does not describe the selected x402 V2 endpoint.');\n}\nconst offer = quote.accepts?.find(item => item.scheme === 'exact' &&\n  item.network === 'eip155:8453' && item.asset?.toLowerCase() === expectedAsset);\nif (offer?.amount !== '40000' || offer.payTo?.toLowerCase() !== expectedRecipient) {\n  throw new Error('The live quote differs from the expected Base price or recipient.');\n}\nif (typeof example.result?.matched !== 'boolean' || !Array.isArray(example.result.lines)) {\n  throw new Error('The worked invoice result is missing its match status or line findings.');\n}\nconst exceptions = example.result.lines.filter(line => Array.isArray(line.issues) && line.issues.length);\nreturn [{ json: {\n  exampleRequest: example.request,\n  workedExampleResult: example.result,\n  invoiceSummary: { matched: example.result.matched, checkedLines: example.result.lines.length, exceptions },\n  liveQuote: {\n    status: response.statusCode, network: offer.network, asset: offer.asset,\n    amountAtomic: offer.amount, amountUsdc: '0.04', payTo: offer.payTo\n  },\n  checkoutUrl: 'https://gptenv-x402-catalog.defcronyke.workers.dev/invoice-three-way-match/buy?sample=1'\n} }];"
+      }
+    },
+    {
+      "id": "3507d146-a8e6-4d84-a675-9a5cd68308ff",
+      "name": "How to use",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -220
+      ],
+      "parameters": {
+        "content": "## Preview Invoice Three-Way Match\nRun this workflow manually. It uses public synthetic invoice, purchase-order, and receipt rows. The last node shows discrepancies by line and verifies the live 0.04 USDC Base quote. Open the separate checkout to use your own authorized data. The workflow sends no payment.",
+        "height": 240,
+        "width": 540
+      }
+    }
+  ],
+  "connections": {
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Read worked invoice example",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read worked invoice example": {
+      "main": [
+        [
+          {
+            "node": "Request unsigned Base quote",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request unsigned Base quote": {
+      "main": [
+        [
+          {
+            "node": "Check quote and display example",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
