@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "order": {
+      "maxItems": 200,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "line": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "units": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "unit_cents": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          }
+        },
+        "required": [
+          "line",
+          "units",
+          "unit_cents"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "receipts": {
+      "maxItems": 400,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "line": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "units": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        },
+        "required": [
+          "line",
+          "units"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "invoice": {
+      "maxItems": 200,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "line": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "units": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "unit_cents": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          }
+        },
+        "required": [
+          "line",
+          "units",
+          "unit_cents"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "order",
+    "receipts",
+    "invoice"
+  ],
+  "additionalProperties": false
+}

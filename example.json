@@ -1,0 +1,60 @@
+{
+  "request": {
+    "order": [
+      {
+        "line": "1",
+        "units": 7,
+        "unit_cents": 500
+      }
+    ],
+    "receipts": [
+      {
+        "line": "1",
+        "units": 2
+      },
+      {
+        "line": "1",
+        "units": 3
+      }
+    ],
+    "invoice": [
+      {
+        "line": "1",
+        "units": 6,
+        "unit_cents": 510
+      },
+      {
+        "line": "2",
+        "units": 1,
+        "unit_cents": 50
+      }
+    ]
+  },
+  "result": {
+    "matched": false,
+    "lines": [
+      {
+        "line": "1",
+        "received_units": 5,
+        "unreceived_billed_units": 1,
+        "overordered_units": 0,
+        "unit_price_delta_cents": 10,
+        "issues": [
+          "unreceived_units",
+          "unit_price"
+        ]
+      },
+      {
+        "line": "2",
+        "received_units": 0,
+        "unreceived_billed_units": 1,
+        "overordered_units": null,
+        "unit_price_delta_cents": null,
+        "issues": [
+          "missing_order_line",
+          "unreceived_units"
+        ]
+      }
+    ]
+  }
+}
